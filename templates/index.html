@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>HueMate - Fashion Guide</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}">
+</head>
+<body>
+    <div class="container">
+        <h1>HueMate</h1>
+        <p>Upload your photo to receive personalized fashion advice based on your skin tone.</p>
+
+        <form id="uploadForm" enctype="multipart/form-data">
+            <div class="upload-section">
+                <label for="imageUpload" class="custom-file-upload">
+                    Choose an Image
+                </label>
+                <input type="file" id="imageUpload" name="file" accept="image/*" onchange="previewImage(event)">
+                <div id="error" class="hidden"></div>
+            </div>
+
+            <div id="imagePreviewContainer" class="hidden image-preview-container">
+                <img id="imagePreview" src="" alt="Image Preview">
+            </div>
+
+            <button type="button" id="analyzeButton" onclick="analyzeSkinTone()">Analyze</button>
+        </form>
+
+        <p id="processingText" style="display: none; color: red;">Processing...</p>
+
+
+        <div id="resultContainer" class="hidden">
+            <h2>Your Fashion Advice</h2>
+            <p><strong>Skin Tone:</strong> <span id="skinTone">-</span></p>
+            <p><strong>Confidence:</strong> <span id="confidence">-</span></p>
+            <p><strong>Undertone:</strong> <span id="undertone">-</span></p>
+
+            <h3>Recommended Colors:</h3>
+            <div id="recommendedColors" class="color-box-container"></div> <!-- Color boxes appear here -->
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+</body>
+</html>
