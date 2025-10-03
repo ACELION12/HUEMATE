@@ -73,18 +73,38 @@ def preprocess_image(image_path, target_size):
     return np.expand_dims(image, axis=0), None
 
 
+import signal
+
+class TimeoutException(Exception):
+    pass
+
+def timeout_handler(signum, frame):
+    raise TimeoutException
+
 def detect_skin_tone(image_path):
-    if model is None:
-        return {"error": "Model not loaded"}
+    signal.signal(signal.SIGALRM, timeout_handler)
+    signal.alarm(30)  # Set a 30-second timeout
+
     try:
+        if model is None:
+            return {"error": "Model not loaded"}
+
         target_size = (model.input_shape[1], model.input_shape[2])
         image, error = preprocess_image(image_path, target_size)
         if error:
             return error
 
-        prediction = model.predict(image)
+        prediction = model.predict(image)[0]
         predicted_class = np.argmax(prediction)
         confidence_score = np.max(prediction)
+
+        all_predictions = {
+            class_labels[i]: float(prediction[i]) for i in range(len(class_labels))
+        }
+
+        sorted_predictions = sorted(
+            all_predictions.items(), key=lambda item: item[1], reverse=True
+        )
 
         detected_tone = class_labels[predicted_class]
         undertone = skin_tone_data.get(detected_tone, "Unknown")
@@ -94,10 +114,15 @@ def detect_skin_tone(image_path):
             "skin_tone": detected_tone,
             "undertone": undertone,
             "confidence": float(confidence_score),
-            "recommended_colors": recommended_colors
+            "recommended_colors": recommended_colors,
+            "evaluation_metrics": sorted_predictions
         }
+    except TimeoutException:
+        return {"error": "Prediction timed out. The model took too long to respond."}
     except Exception as e:
-        return {"error": f"Prediction error: {e}"}
+        return {"error": f"An unexpected error occurred: {e}"}
+    finally:
+        signal.alarm(0)  # Disable the alarm
 
 
 @app.route('/')

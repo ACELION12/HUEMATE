@@ -66,7 +66,7 @@ async function analyzeSkinTone() {
     formData.append("file", fileInput.files[0]);
 
     try {
-        let response = await fetch("http://127.0.0.1:5000/analyze", { 
+        let response = await fetch("/analyze", {
             method: "POST",
             body: formData
         });
@@ -104,6 +104,29 @@ async function analyzeSkinTone() {
         }
 
         document.getElementById("resultContainer").classList.remove("hidden");
+
+        // Display evaluation metrics
+        const metricsTableBody = document.getElementById("metricsTableBody");
+        const evaluationMetrics = document.getElementById("evaluationMetrics");
+        metricsTableBody.innerHTML = ""; // Clear previous results
+
+        if (data.evaluation_metrics && data.evaluation_metrics.length > 0) {
+            data.evaluation_metrics.forEach(([tone, confidence]) => {
+                const row = document.createElement("tr");
+                const toneCell = document.createElement("td");
+                const confidenceCell = document.createElement("td");
+
+                toneCell.textContent = tone;
+                confidenceCell.textContent = confidence.toFixed(4); // Format to 4 decimal places
+
+                row.appendChild(toneCell);
+                row.appendChild(confidenceCell);
+                metricsTableBody.appendChild(row);
+            });
+            evaluationMetrics.classList.remove("hidden"); // Show the table
+        } else {
+            evaluationMetrics.classList.add("hidden"); // Hide if no data
+        }
 
     } catch (error) {
         console.error("Error:", error);
